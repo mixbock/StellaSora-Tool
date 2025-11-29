@@ -1,0 +1,27 @@
+name: Build StellaSora-Tool DLL
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-win:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup MSBuild / Visual Studio tools
+        uses: microsoft/setup-msbuild@v2
+        with:
+          msbuild-architecture: x64
+
+      - name: Build solution
+        run: msbuild StellaSora-Tool.sln /p:Configuration=Release /p:Platform=x64
+
+      - name: Upload artifact (DLL)
+        uses: actions/upload-artifact@v4
+        with:
+          name: StellaSora-Tool-dll
+          path: "**/Release/*.dll"
