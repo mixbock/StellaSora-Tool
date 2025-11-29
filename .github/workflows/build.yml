@@ -1,0 +1,32 @@
+name: Build StellaSora DLL
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+        with:
+          msbuild-architecture: x64
+
+      - name: Restore NuGet Packages (if any)
+        run: nuget restore StellaSora-Tool.sln
+
+      - name: Build Solution (Release x64)
+        run: msbuild StellaSora-Tool.sln /p:Configuration=Release /p:Platform=x64
+
+      - name: Upload DLL Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: StellSora_DLL
+          path: |
+            **/Release/*.dll
+            **/x64/Release/*.dll
